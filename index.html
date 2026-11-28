@@ -41,6 +41,8 @@
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
+/* no blue tap flash on phones; keyboard focus keeps the orange outline */
+*, *::before, *::after { -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow: hidden; }
 img, svg { display: block; max-width: 100%; }
@@ -74,8 +76,8 @@ kbd { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border: 1px s
 /* =========================================================
    Boot
    ========================================================= */
-.boot { --gro: "Space Grotesk", "Instrument Sans", system-ui, sans-serif; position: fixed; inset: 0; z-index: 400; background: #FFFFFF; overflow: hidden; font-family: var(--gro); transition: transform .95s cubic-bezier(.7, 0, .2, 1), visibility 0s .95s; }
-.boot.done { transform: translateY(-100%); visibility: hidden; pointer-events: none; }
+.boot { --gro: "Space Grotesk", "Instrument Sans", system-ui, sans-serif; position: fixed; inset: 0; z-index: 400; background: #FFFFFF; overflow: hidden; font-family: var(--gro); transition: opacity .6s cubic-bezier(.32, .72, 0, 1), transform .6s cubic-bezier(.32, .72, 0, 1), visibility 0s .6s; }
+.boot.done { opacity: 0; transform: scale(1.03); visibility: hidden; pointer-events: none; }
 .bt-mono { font-family: var(--mono); font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
 
 /* faint layout grid on the left */
@@ -501,8 +503,8 @@ body.ready .h1 .ln:nth-child(3) > span { animation-delay: .2s; }
 .gate.hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .6s var(--ease), visibility 0s .6s; }
 .gate-bg { position: absolute; inset: 0; background: radial-gradient(60vmax 50vmax at 80% 0%, rgba(250, 70, 22, .35), transparent 60%), radial-gradient(50vmax 40vmax at 0% 100%, rgba(250, 70, 22, .18), transparent 60%), var(--bg); }
 
-.sp { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; opacity: 0; visibility: hidden; transform: translateY(26px) scale(.97); transition: opacity .5s var(--ease), transform .6s var(--ease), visibility 0s .6s; }
-.gate.playing .sp { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .15s var(--ease), transform .6s .15s var(--ease), visibility 0s; }
+.sp { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; opacity: 0; visibility: hidden; transform: scale(.96); transition: opacity .38s cubic-bezier(.32, .72, 0, 1), transform .38s cubic-bezier(.32, .72, 0, 1), visibility 0s .38s; }
+.gate.playing .sp { opacity: 1; visibility: visible; transform: none; transition: opacity .56s cubic-bezier(.32, .72, 0, 1), transform .56s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
 .sp-card { position: relative; width: min(440px, 100vw); height: min(88vh, 800px); border-radius: 32px; overflow: hidden; background: linear-gradient(180deg, #FFFFFF, #F5F4F1); border: 1px solid var(--line); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .9); }
 .sp-card::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 60% at 100% 0%, rgba(250, 70, 22, .28), transparent 60%); pointer-events: none; }
 .bars { position: absolute; z-index: 6; left: 18px; right: 18px; top: 16px; display: flex; gap: 5px; }
@@ -519,9 +521,8 @@ body.ready .h1 .ln:nth-child(3) > span { animation-delay: .2s; }
 .ib:hover { background: rgba(255, 255, 255, .12); }
 .ib svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .slides { position: absolute; inset: 0; }
-.scard { position: absolute; inset: 0; padding: 104px 30px 64px; display: flex; flex-direction: column; justify-content: center; gap: 16px; opacity: 0; transform: translateX(34px); transition: opacity .5s var(--ease), transform .6s var(--ease); pointer-events: none; }
-.scard.on { opacity: 1; transform: none; }
-.scard.past { transform: translateX(-34px); }
+.scard { position: absolute; inset: 0; padding: 104px 30px 64px; display: flex; flex-direction: column; justify-content: center; gap: 16px; opacity: 0; transform: scale(1.03); transition: opacity .38s cubic-bezier(.32, .72, 0, 1), transform .56s cubic-bezier(.32, .72, 0, 1); pointer-events: none; }
+.scard.on { opacity: 1; transform: none; transition: opacity .56s cubic-bezier(.32, .72, 0, 1), transform .56s cubic-bezier(.32, .72, 0, 1); }
 .scard.on > * { animation: up .7s var(--ease) both; }
 .scard.on > :nth-child(2) { animation-delay: .08s; } .scard.on > :nth-child(3) { animation-delay: .16s; } .scard.on > :nth-child(4) { animation-delay: .24s; }
 .scard a, .scard button { pointer-events: auto; position: relative; z-index: 8; }
@@ -953,7 +954,7 @@ body.ready .h1 .ln:nth-child(3) > span { animation-delay: .2s; }
 
 /* ===== Story deck: Journey, Systems, Ecosystem, Connect (same look as Journey) ===== */
 .dq { position: fixed; top: var(--bar-h); left: 0; right: 0; bottom: 0; z-index: 55; background: radial-gradient(55% 65% at 22% 72%, rgba(250, 70, 22, .10), transparent 70%), #FFFFFF; border-top: 1px solid var(--line); opacity: 0; visibility: hidden; transition: opacity .5s var(--ease), visibility 0s .5s; }
-.dq.on { opacity: 1; visibility: visible; transition: opacity .5s var(--ease), visibility 0s; }
+.dq.on { opacity: 1; visibility: visible; transition: opacity .45s cubic-bezier(.32, .72, 0, 1), visibility 0s; }
 .dq-steps { position: absolute; inset: 0; overflow: hidden; perspective: 1600px; }
 .dq-step { position: absolute; inset: 0; display: flex; flex-direction: column; padding: clamp(14px, 2.6vh, 28px) calc(var(--pad) + 26px) clamp(16px, 3vh, 30px) var(--pad); opacity: 0; transition: opacity .45s var(--ease); pointer-events: none; backface-visibility: hidden; }
 .dq-step.on { opacity: 1; transform: none; pointer-events: auto; }
@@ -1322,22 +1323,55 @@ body.ready .h1 .ln:nth-child(3) > span { animation-delay: .2s; }
   .v5-end { display: none; }
   .v5-n { width: 38px; border-radius: 11px; }
 }
-/* Chapter curtain between sections, and the auto-advance fill on the progress dot */
-.dq-wipe { position: absolute; inset: 0; z-index: 6; visibility: hidden; display: grid; place-content: center; justify-items: center; gap: clamp(10px, 2vh, 18px); pointer-events: none; overflow: hidden;
-  background: radial-gradient(60% 60% at 50% 50%, color-mix(in srgb, var(--wc, #FA4616) 22%, transparent), transparent 70%), #FFFFFF; }
-.dq-wipe::before, .dq-wipe::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--wc, #FA4616), transparent); box-shadow: 0 0 22px 2px color-mix(in srgb, var(--wc, #FA4616) 60%, transparent); }
-.dq-wipe::before { top: 0; } .dq-wipe::after { bottom: 0; }
-.dw-k { font-size: clamp(11px, 1vw, 13px); letter-spacing: .3em; text-transform: uppercase; color: var(--wc, #FA4616); }
-.dw-t { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(72px, 15vw, 230px); line-height: .85; color: var(--text); }
-.dw-t em { font-style: normal; color: var(--wc, #FA4616); }
-.dq-prog .pg { position: relative; overflow: hidden; }
-.dq-prog.ap .pg.now { background: rgba(250, 70, 22, .3); }
-.dq-prog.ap .pg.now::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--act); transform-origin: top; animation: apFill var(--apd, 8s) linear both; }
-@keyframes apFill { from { transform: scaleY(0); } }
-@media (prefers-reduced-motion: reduce) { .dq-wipe { display: none; } }
+/* Plain intro slide at the start of each main section */
+.dq-chap { position: absolute; inset: 0; z-index: 6; cursor: pointer; display: grid; place-content: center; justify-items: center; gap: clamp(10px, 2vh, 16px); padding: 24px; text-align: center; background: radial-gradient(60% 55% at 50% 50%, rgba(250, 70, 22, .10), transparent 70%), #FFFFFF; opacity: 0; visibility: hidden; }
+.dq-chap small { font-family: var(--mono); font-size: clamp(11px, 1vw, 13px); letter-spacing: .3em; text-transform: uppercase; color: var(--act); font-weight: 700; }
+.dq-chap b { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(46px, 9vw, 150px); line-height: .9; color: var(--text); max-width: 14ch; }
+.dq-chap b em { font-style: normal; color: var(--act); }
+.dq-chap .ry, .dq-chap em.wait { visibility: hidden; }
+.dq-chap .ty { border-right: .06em solid var(--act); }
+.dq-chap b:has(em:not(.wait)) .ty { border-right-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .dq-chap { display: none; } }
+  background: radial-gradient(60% 60% at 50% 50%, rgba(250, 70, 22, .12), transparent 70%), #FFFFFF; }
 
 /* key words: bold, nothing else */
 .hl { font-weight: 700; color: var(--text); }
+/* One transition everywhere: windows only fade, never zoom or slide */
+.win, .win.on { transform: none !important; filter: none !important; }
+/* Smooth everywhere: no side rail, only the screen in view animates, no live blur behind the bars on phones */
+.dq-prog { display: none !important; }
+.dq-step:not(.on) *, .dq-step:not(.on) *::before, .dq-step:not(.on) *::after { animation-play-state: paused !important; }
+body.deck-on .desk *, body.deck-on .desk *::before, body.deck-on .desk *::after { animation-play-state: paused !important; }
+body.deck-on .ambient::before, body.deck-on .ambient::after { animation-play-state: paused !important; }
+.win:not(.on) *, .win:not(.on) *::before, .win:not(.on) *::after { animation-play-state: paused !important; }
+.gate.hide *, .gate.hide *::before, .gate.hide *::after { animation-play-state: paused !important; }
+@media (max-width: 900px) {
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .menubar { background: rgba(255, 255, 255, .96); }
+  .s4-beat path { filter: none; }
+}
+/* Readable orange: small orange text uses a darker shade (about 5.9:1 on white); big type and buttons keep the bright orange */
+:root { --act-text: #C2380F; }
+body .bt-kick b, body .bt-tag .a, body .bt-tag .m, body .js-h b, body .s2-st b:last-child, body .s2-track span:last-child, body .s4-beat span,
+body .yr-kick, body .v2-agent small, body .v3-hd small, body .eco-k b, body .view .lab, body .fn .k, body .crow .ar,
+body .sp-head .who small, body .q-text .hl, body .collab .txt b, body .dq-chap small { color: var(--act-text); }
+body .st-sys :is(.yr-kick, .sys-story dt) { color: color-mix(in srgb, var(--acc) 78%, #000); }
+/* Auto-swipe pause / play in the top bar */
+.ap-btn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; border: 1px solid var(--line); background: #FFFFFF; color: var(--text); cursor: pointer; transition: border-color .2s, background-color .2s; }
+.ap-btn[hidden] { display: none; }
+.ap-btn svg { width: 15px; height: 15px; fill: currentColor; }
+.ap-btn:hover { border-color: var(--act); }
+.ap-btn[aria-pressed="true"] { background: var(--text); color: #FFFFFF; border-color: var(--text); }
+/* Tap targets of at least 44 x 44 on touch screens */
+@media (max-width: 900px), (pointer: coarse) {
+  body .topnav { padding: 2px; }
+  body .topnav .dk { height: 44px; min-width: 44px; }
+  .logo-btn { min-width: 44px; min-height: 44px; justify-content: center; }
+  .pf { width: 44px; height: 44px; }
+}
+/* Home: one solid orange action (Email me); Quick Recap and Resume use black; no robot auto-play label */
+.rv-play { background: var(--text); }
+.auto-btn { display: none !important; }
 /* One headline size across Journey, Systems, Ecosystem and Connect */
 .dq { --dq-h: clamp(38px, min(5vw, 8.4vh), 84px); }
 .dq .yr-name, .dq .sys-name, .dq .eco-title, .dq .cn-h { font-size: var(--dq-h); line-height: .9; }
@@ -1535,6 +1569,7 @@ body.calm *, body.calm *::before, body.calm *::after { animation-play-state: pau
       <button class="logo-btn" id="homeBtn" type="button" aria-label="Hari Kishore, back to home">
         <svg class="rlogo" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><circle class="rl-halo" cx="24" cy="26" r="19"/><g class="rl-body"><g class="rl-ant"><path d="M24 12.5V6.5"/><circle class="rl-bulb" cx="24" cy="5" r="2.7"/></g><rect class="rl-ear" x="5.5" y="21" width="4" height="9.5" rx="1.8"/><rect class="rl-ear" x="38.5" y="21" width="4" height="9.5" rx="1.8"/><rect class="rl-head" x="9" y="12" width="30" height="26" rx="9"/><rect class="rl-face" x="13" y="16.5" width="22" height="17" rx="6"/><g class="rl-eyes"><rect class="rl-eye" x="16.6" y="20.5" width="4.6" height="7.2" rx="2.3"/><rect class="rl-eye" x="26.8" y="20.5" width="4.6" height="7.2" rx="2.3"/></g><path class="rl-mouth" d="M21 30.4 Q24 31.6 27 30.4"/></g></svg>
       </button>
+      <button class="ap-btn" id="apBtn" type="button" aria-pressed="false" aria-label="Pause auto-swipe" hidden></button>
       <span class="app-name" id="appName">Home</span>
     </div>
 
@@ -2232,65 +2267,71 @@ body.calm *, body.calm *::before, body.calm *::after { animation-play-state: pau
       dqTimers.push(setTimeout(function () { typeInto(li, st.line); }, reduce ? 0 : 1150));
     }
   }
-  /* ---------- Transitions: a chapter curtain between sections, a different move inside each ---------- */
-  var wipe = document.createElement("div");
-  wipe.className = "dq-wipe"; wipe.setAttribute("aria-hidden", "true");
-  wipe.innerHTML = '<span class="dw-k mono"></span><b class="dw-t"></b>';
-  dq.appendChild(wipe);
-  var SEC_NUM = { journey: "01", systems: "02", ecosystem: "03", connect: "04" };
-  var SEC_COL = { journey: "#0A0A0C", systems: "#FA4616", ecosystem: "#FA4616", connect: "#FF7A4D" };
-  var EASE_OUT = "cubic-bezier(.2, .8, .2, 1)", EASE_IN = "cubic-bezier(.6, 0, .9, .4)";
-  var CHAP_MS = 1150;
-  function runWipe(sec, dir) {
-    wipe.style.setProperty("--wc", SEC_COL[sec] || "#FA4616");
-    $(".dw-k", wipe).textContent = "Chapter " + (SEC_NUM[sec] || "");
-    $(".dw-t", wipe).innerHTML = SEC_NAME[sec] + "<em>.</em>";
-    var a = dir > 0 ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)", b = dir > 0 ? "inset(0 0 100% 0)" : "inset(100% 0 0 0)";
-    wipe.animate([
-      { clipPath: a, visibility: "visible" }, { clipPath: "inset(0 0 0 0)", visibility: "visible", offset: .38 },
-      { clipPath: "inset(0 0 0 0)", visibility: "visible", offset: .6 }, { clipPath: b, visibility: "visible" }
-    ], { duration: CHAP_MS, easing: "cubic-bezier(.75, 0, .25, 1)" });
-    var y = dir * 70;
-    [$(".dw-k", wipe), $(".dw-t", wipe)].forEach(function (el, k) {
-      el.animate([
-        { transform: "translateY(" + y + "px)", opacity: 0 }, { transform: "translateY(" + y + "px)", opacity: 0, offset: .18 + k * .04 },
-        { transform: "none", opacity: 1, offset: .44 }, { transform: "none", opacity: 1, offset: .58 },
-        { transform: "translateY(" + -y + "px)", opacity: 0, offset: .86 }, { transform: "translateY(" + -y + "px)", opacity: 0 }
-      ], { duration: CHAP_MS, easing: "cubic-bezier(.5, 0, .2, 1)" });
-    });
+  /* ---------- Intro slide: a plain screen for about 2 seconds when a new main section starts ---------- */
+  var chapEl = document.createElement("div");
+  chapEl.className = "dq-chap"; chapEl.setAttribute("aria-hidden", "true");
+  chapEl.innerHTML = "<small></small><b></b>";
+  dq.appendChild(chapEl);
+  var CHAP = { journey: ["Now, let’s see", "Hari’s journey"], systems: ["Now, let’s see", "What Hari built"], ecosystem: ["Now, let’s see", "What Hari works with"], connect: ["And finally", "Let’s connect"] };
+  /* Apple-style motion: screens crossfade with a slight scale on a spring-like curve, overlapping, never through a blank screen */
+  var SPRING = "cubic-bezier(.32, .72, 0, 1)", IN_MS = 560, OUT_MS = 380;
+  /* section slide: 5 seconds in all; the line types itself, then the slide crossfades straight into the section */
+  var CHAP_MS = 2600, XF_MS = 560, lastChap = false, chapAnim = null;
+  var CH_IN = 450 / CHAP_MS, CH_OUT = 1 - XF_MS / CHAP_MS;
+  function runChap(sec) {
+    var c = CHAP[sec]; if (!c) return false;
+    var big = $("b", chapEl), txt = c[1], k = 0;
+    $("small", chapEl).textContent = c[0];
+    big.innerHTML = '<span class="ty"></span><span class="ry"></span><em class="wait">.</em>';
+    var ty = $(".ty", big), ry = $(".ry", big), dot = $("em", big);
+    ry.textContent = txt; /* the rest is laid out but hidden, so the line never shifts while it types */
+    chapAnim = chapEl.animate([
+      { opacity: 0, transform: "scale(1.04)", visibility: "visible", easing: SPRING }, { opacity: 1, transform: "none", visibility: "visible", offset: CH_IN },
+      { opacity: 1, transform: "none", visibility: "visible", offset: CH_OUT, easing: SPRING }, { opacity: 0, transform: "scale(.97)", visibility: "visible" }
+    ], { duration: CHAP_MS });
+    function tick() {
+      k += 1; ty.textContent = txt.slice(0, k); ry.textContent = txt.slice(k);
+      if (k < txt.length) dqTimers.push(setTimeout(tick, 45)); else dot.classList.remove("wait");
+    }
+    chapAnim.ready.then(function () { dqTimers.push(setTimeout(tick, 300)); }); /* start typing once the slide is really on screen */
+    return true;
   }
-  function dqTrans(i, from, chap, instant) {
+
+  /* ---------- One transition for the whole app: the old screen eases back and fades as the new one settles in ---------- */
+  /* the visitor is never held: a swipe, key or tap during the slide goes straight into the section */
+  function skipChap() {
+    if (!chapAnim || chapAnim.playState !== "running") return false;
+    var st = STEPS[dqIdx];
+    dqClearFx();
+    chapEl.getAnimations({ subtree: true }).forEach(function (an) { an.cancel(); });
+    chapAnim = null; lastChap = false;
+    if (st.el) {
+      st.el.getAnimations().forEach(function (an) { an.cancel(); });
+      st.el.animate([{ opacity: 0, transform: "scale(1.03)" }, { opacity: 1, transform: "none" }], { duration: IN_MS, easing: SPRING });
+      stepFx(dqIdx);
+    }
+    apSchedule();
+    return true;
+  }
+  chapEl.addEventListener("click", skipChap);
+  function dqTrans(i, from, instant) {
     STEPS.forEach(function (st) { if (st.el) st.el.getAnimations().forEach(function (an) { an.cancel(); }); });
-    wipe.getAnimations({ subtree: true }).forEach(function (an) { an.cancel(); });
-    if (reduce || instant || i === 0 || !STEPS[i].el.animate) return;
-    var inEl = STEPS[i].el, outEl = from > 0 ? STEPS[from].el : null, dir = i > from ? 1 : -1;
-    if (chap) {
-      runWipe(STEPS[i].sec, dir);
-      inEl.animate([{ opacity: 0 }, { opacity: 0, offset: .46 }, { opacity: 1, offset: .47 }, { opacity: 1 }], { duration: CHAP_MS });
-      if (outEl) outEl.animate([{ opacity: 1 }, { opacity: 1, offset: .38 }, { opacity: 0, offset: .39 }, { opacity: 0 }], { duration: CHAP_MS });
-      return;
+    chapEl.getAnimations({ subtree: true }).forEach(function (an) { an.cancel(); });
+    lastChap = false;
+    if (reduce || instant || i === 0 || !STEPS[i].el.animate) return false;
+    var inEl = STEPS[i].el, outEl = from > 0 ? STEPS[from].el : null;
+    if (outEl) outEl.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.97)" }], { duration: OUT_MS, easing: "cubic-bezier(.4, 0, .9, .6)" });
+    if ((from === 0 || STEPS[from].sec !== STEPS[i].sec) && runChap(STEPS[i].sec)) {
+      /* a new main section: the slide comes in over the old screen, and later hands over to the section in one crossfade */
+      lastChap = true;
+      var at = CH_OUT; /* the section starts arriving exactly as the slide starts leaving */
+      inEl.animate([
+        { opacity: 0, transform: "scale(1.03)" }, { opacity: 0, transform: "scale(1.03)", offset: at, easing: SPRING }, { opacity: 1, transform: "none" }
+      ], { duration: CHAP_MS + 60 });
+      return true;
     }
-    var sec = STEPS[i].sec, n = Math.max(i, from);
-    if (sec === "journey") {
-      /* the timeline moves sideways, like the next stage pushing in */
-      inEl.animate([{ opacity: 0, transform: "translateX(" + dir * 10 + "%) scale(.97)", filter: "blur(6px)", zIndex: 2 }, { opacity: 1, transform: "none", filter: "blur(0)", zIndex: 2 }], { duration: 680, delay: 200, easing: EASE_OUT, fill: "backwards" });
-      if (outEl) outEl.animate([{ opacity: 1, transform: "none", filter: "blur(0)" }, { opacity: 0, transform: "translateX(" + -dir * 8 + "%) scale(.95)", filter: "blur(6px)" }], { duration: 380, easing: EASE_IN });
-    } else if (sec === "systems" && n % 2) {
-      /* a card turns over to the next project */
-      var o1 = dir > 0 ? "100% 50%" : "0% 50%", o2 = dir > 0 ? "0% 50%" : "100% 50%";
-      inEl.animate([{ opacity: 0, transform: "rotateY(" + -dir * 32 + "deg) translateX(" + dir * 16 + "%) scale(.9)", transformOrigin: o1, zIndex: 2 }, { opacity: 1, transform: "none", transformOrigin: o1, zIndex: 2 }], { duration: 720, delay: 320, easing: EASE_OUT, fill: "backwards" });
-      if (outEl) outEl.animate([{ opacity: 1, transform: "none", transformOrigin: o2 }, { opacity: 0, transform: "rotateY(" + dir * 32 + "deg) translateX(" + -dir * 16 + "%) scale(.9)", transformOrigin: o2 }], { duration: 440, easing: EASE_IN });
-    } else if (sec === "systems") {
-      /* the next project opens out of its own scene */
-      var sc = $(".ss", inEl), r = inEl.getBoundingClientRect(), q = sc ? sc.getBoundingClientRect() : r;
-      var at = ((q.left + q.width / 2 - r.left) / r.width * 100).toFixed(1) + "% " + ((q.top + q.height / 2 - r.top) / r.height * 100).toFixed(1) + "%";
-      var bg = "radial-gradient(55% 65% at 22% 72%, rgba(250, 70, 22, .10), transparent 70%), #FFFFFF";
-      inEl.animate([{ opacity: 1, clipPath: "circle(0% at " + at + ")", zIndex: 2, background: bg }, { opacity: 1, clipPath: "circle(150% at " + at + ")", zIndex: 2, background: bg }], { duration: 950, easing: "cubic-bezier(.65, 0, .25, 1)" });
-      if (outEl) outEl.animate([{ opacity: 1, transform: "none", zIndex: 1 }, { opacity: .5, transform: "scale(.94)", offset: .85, zIndex: 1 }, { opacity: 0, transform: "scale(.94)", zIndex: 1 }], { duration: 950, easing: "ease-in-out" });
-    } else {
-      inEl.animate([{ opacity: 0, transform: "scale(1.04)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 700, easing: EASE_OUT });
-      if (outEl) outEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
-    }
+    inEl.animate([{ opacity: 0, transform: "scale(1.03)", zIndex: 2 }, { opacity: 1, transform: "none", zIndex: 2 }], { duration: IN_MS, easing: SPRING });
+    return false;
   }
 
   /* ---------- Auto-advance: each screen gets enough time to finish its scene and be read ---------- */
@@ -2298,14 +2339,27 @@ body.calm *, body.calm *::before, body.calm *::after { animation-play-state: pau
   function apStop() { clearTimeout(apT); dqProg.classList.remove("ap"); }
   function apSchedule() {
     apStop();
+    if (apPaused) return;
     if (reduce || dqIdx === 0 || dqIdx >= DQ_N - 1) return;
-    var ms = AP_MS[STEPS[dqIdx].sec] || 8000;
+    var ms = (AP_MS[STEPS[dqIdx].sec] || 8000) + (lastChap ? CHAP_MS : 0);
     dqProg.style.setProperty("--apd", ms + "ms"); void dqProg.offsetWidth; dqProg.classList.add("ap");
     apT = setTimeout(function tick() {
       if (document.hidden || storyOpen || openId || dqIdx === 0) { apT = setTimeout(tick, 1200); return; }
       dqStep(1);
     }, ms);
   }
+  /* a visible pause / play for auto-swipe */
+  var apBtn = $("#apBtn"), apPaused = false;
+  var AP_ICON = { pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>', play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>' };
+  function apSetPaused(p) {
+    apPaused = p;
+    apBtn.innerHTML = p ? AP_ICON.play : AP_ICON.pause;
+    apBtn.setAttribute("aria-pressed", p ? "true" : "false");
+    apBtn.setAttribute("aria-label", p ? "Resume auto-swipe" : "Pause auto-swipe");
+    if (p) apStop(); else apSchedule();
+  }
+  apBtn.innerHTML = AP_ICON.pause;
+  apBtn.addEventListener("click", function () { apSetPaused(!apPaused); });
   /* any touch, click, key or scroll gives the viewer the full time again */
   ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) {
     window.addEventListener(ev, function () { if (dqIdx > 0 && dq.classList.contains("on")) apSchedule(); }, { passive: true });
@@ -2318,6 +2372,8 @@ body.calm *, body.calm *::before, body.calm *::after { animation-play-state: pau
     var from = dqIdx; dqIdx = i; dqClearFx();
     var on = i > 0;
     dq.classList.toggle("on", on); dq.setAttribute("aria-hidden", on ? "false" : "true");
+    document.body.classList.toggle("deck-on", on);
+    apBtn.hidden = !on || reduce;
     if (on) desk.setAttribute("inert", ""); else desk.removeAttribute("inert");
     STEPS.forEach(function (st, k) { if (!st.el) return; st.el.classList.toggle("on", k === i); st.el.classList.toggle("past", k < i); if (k === i) st.el.removeAttribute("inert"); else st.el.setAttribute("inert", ""); });
     progBtns.forEach(function (b, k) { b.classList.toggle("now", k === i); if (k === i) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
@@ -2325,9 +2381,8 @@ body.calm *, body.calm *::before, body.calm *::after { animation-play-state: pau
     dqProg.classList.toggle("deep", on);
     $$("#dock [data-open]").forEach(function (b) { b.setAttribute("aria-current", NAV_SEC[b.getAttribute("data-open")] === STEPS[i].sec ? "true" : "false"); });
     appName.textContent = SEC_NAME[STEPS[i].sec];
-    var chap = on && (from === 0 || STEPS[from].sec !== STEPS[i].sec);
-    dqTrans(i, from, chap, instant);
-    if (on) { if (chap && !reduce && !instant) dqTimers.push(setTimeout(function () { stepFx(i, true); }, Math.round(CHAP_MS * .46))); else stepFx(i, chap); }
+    var slide = dqTrans(i, from, instant);
+    if (on) { if (slide) chapAnim.ready.then(function () { if (dqIdx === i && lastChap) dqTimers.push(setTimeout(function () { stepFx(i); }, CHAP_MS - XF_MS)); }); else stepFx(i); }
     apSchedule();
     logoReact(i >= from ? 1 : -1, STEPS[i].sec);
     try { history.replaceState(null, "", on ? "#" + STEPS[i].sec : location.pathname + location.search); } catch (e) {}
@@ -2336,7 +2391,8 @@ body.calm *, body.calm *::before, body.calm *::after { animation-play-state: pau
   }
   function dqStep(d) {
     var now = Date.now(); if (now < dqLock) return;
-    if (dqGo(dqIdx + d)) dqLock = now + (reduce ? 250 : 1000);
+    if (skipChap()) { dqLock = now + 400; return; }
+    if (dqGo(dqIdx + d)) dqLock = now + (reduce ? 250 : (lastChap ? 400 : IN_MS + 60));
   }
   STEPS.forEach(function (st) { if (st.el) { st.el.setAttribute("tabindex", "-1"); st.el.setAttribute("inert", ""); } });
   $("#cnTop").addEventListener("click", function () { dqGo(0); });
